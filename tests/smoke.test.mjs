@@ -452,3 +452,14 @@ test('i tre pulsanti di gestione campagna sono rimossi dall’HUD e il turno si 
   assert.match(script, /\$\("turn"\)\.onclick=\(\)=>\{if\(!state\.battle\)advanceTurn\(\)\}/);
   assert.match(script, /save\(false\)/);
 });
+
+test('i controlli zoom + e - sono rimossi, CENTRA MAPPA resta e i vecchi comandi campagna non sono visibili', () => {
+  assert.ok(!html.includes('id="mapZoomIn"'));
+  assert.ok(!html.includes('id="mapZoomOut"'));
+  assert.ok(html.includes('id="mapResetView"'));
+  assert.match(html, /#endTurn,#save,#reset\{display:none!important\}/);
+  assert.ok(!html.includes('id="endTurn"'));
+  assert.ok(!html.includes('id="save"'));
+  assert.ok(!html.includes('id="reset"'));
+  assert.doesNotMatch(html, /CONCLUDI TURNO|SALVA CAMPAGNA|NUOVA CAMPAGNA/);
+});
