@@ -494,3 +494,18 @@ test('la mappa strategica mostra miniature degli eserciti e frecce di movimento 
   assert.match(script,/drawOrderRoutes\(ctx,selectedArmy,movementTargets,"#8be0b8"\)/);
   assert.match(script,/drawOrderRoutes\(ctx,selectedArmy,attackTargets,"#f08a78"\)/);
 });
+
+test('la configurazione IA offre gestione manuale assistita e automatica', () => {
+  assert.match(html,/id="aiSettingsButton"/);
+  assert.match(html,/id="aiSettingsOverlay"/);
+  assert.match(html,/id="aiControlMode"/);
+  assert.match(html,/value="manual"/);
+  assert.match(html,/value="assisted"/);
+  assert.match(html,/value="auto"/);
+  assert.match(script,/function aiConfiguration\(\)/);
+  assert.match(script,/function runPlayerAI\(\)/);
+  assert.match(script,/runPlayerAI\(\);/);
+  assert.match(script,/ai\.economy/);
+  assert.match(script,/ai\.recruitment/);
+  assert.match(script,/ai\.defense/);
+});
