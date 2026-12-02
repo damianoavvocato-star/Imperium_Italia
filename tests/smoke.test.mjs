@@ -468,3 +468,11 @@ test('i controlli zoom + e - sono rimossi, CENTRA MAPPA resta e i vecchi comandi
 test('cambiare selezione verso una provincia senza esercito romano annulla la modalità ordine', () => {
   assert.match(script, /state\.selected=targetId;if\(to\.owner!=="player"\|\|unitCount\(to\.units\)===0\|\|state\.battle\)mapOrderMode=null;render\(\)/);
 });
+
+test('sulla mappa resta solo CENTRA MAPPA e i controlli non coprono il titolo del teatro operativo', () => {
+  assert.match(html, /\.map-tools \.map-zoom button:not\(#mapResetView\),\.map-tools>\.map-tools\{display:none!important\}/);
+  assert.match(html, /\.map-tools\{position:absolute;z-index:4;top:52px;right:10px/);
+  assert.match(html, /\.map-tools\{top:48px;right:5px\}/);
+  assert.ok(html.includes('id="mapResetView"'));
+  for (const id of ['mapPhysicalToggle','mapCitiesToggle','mapRoadsToggle','mapPortsToggle','mapProvincesToggle','mapMunicipalityToggle']) assert.ok(html.includes('id="' + id + '"'));
+});
