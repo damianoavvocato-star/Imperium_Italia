@@ -246,7 +246,8 @@ test('la griglia evidenzia le caselle libere raggiungibili dal reparto seleziona
 });
 
 test('la mappa geografica supporta zoom, panoramica touch e centratura senza perdere la selezione', () => {
-  for (const id of ['mapZoomIn', 'mapZoomOut', 'mapResetView']) assert.ok(html.includes('id="' + id + '"'), 'controllo mappa mancante: ' + id);
+  assert.ok(html.includes('id="mapResetView"'), 'pulsante CENTRA MAPPA mancante');
+  assert.ok(!html.includes('id="mapZoomIn"') && !html.includes('id="mapZoomOut"'), 'i pulsanti zoom non devono essere visibili');
   assert.match(script, /const mapView=\{scale:1,offsetX:0,offsetY:0\}/);
   assert.match(script, /function setMapZoom\(next\)/);
   assert.match(script, /addEventListener\("pointerdown"/);
