@@ -222,12 +222,12 @@ header{flex:0 0 auto;padding:7px 4px;border-bottom:1px solid #9b814b55}
 /* Nascondi in modo esplicito tutti i controlli cartografici non richiesti. */
 [hidden]{display:none!important}
 #mapPhysicalToggle,#mapCitiesToggle,#mapRoadsToggle,#mapPortsToggle,#mapProvincesToggle,#mapMunicipalityToggle,#mapAdvancedTools{display:none!important}
-</style>
+.ai-settings-list{display:grid;gap:10px;margin:14px 0}.ai-settings-list label{display:flex;align-items:center;gap:9px;font-size:13px}.ai-settings-list input{width:18px;height:18px;accent-color:#c5a14b}#aiSettingsOverlay[hidden]{display:none!important}#aiSettingsOverlay{position:fixed;inset:0;z-index:30;background:#000b;display:grid;place-items:center;padding:16px}.overlay-card{width:min(520px,100%);max-height:90svh;overflow:auto;background:#172a33;border:1px solid #b99a4c;border-radius:14px;padding:18px;box-shadow:0 20px 60px #000b}.overlay-card h2{font-size:15px;color:var(--gold)}.overlay-card>label{display:block;margin:14px 0 6px;font-size:12px;color:var(--gold)}.overlay-card select{background:#263c47;color:#f0e8d2;border:1px solid #52656a;border-radius:8px;padding:10px}</style>
 </head>
 <body>
 <div id="gameScreen">
 <div class="app">
-<header><div><div class="brand">IMPERIUM_ITALIA</div><div class="sub">CAMPAGNA STRATEGICA · EDIZIONE 1.0</div></div><div style="display:flex;align-items:center;gap:8px"><button class="secondary" id="returnMenu" type="button">MENU PRINCIPALE</button><span class="tag" id="turn" role="button" tabindex="0" aria-label="Concludi turno" title="Tocca per concludere il turno">TURNO 1</span></div></header>
+<header><div><div class="brand">IMPERIUM_ITALIA</div><div class="sub">CAMPAGNA STRATEGICA · EDIZIONE 1.0</div></div><div style="display:flex;align-items:center;gap:8px"><button class="secondary" id="aiSettingsButton" type="button">GESTIONE IA</button><button class="secondary" id="returnMenu" type="button">MENU PRINCIPALE</button><span class="tag" id="turn" role="button" tabindex="0" aria-label="Concludi turno" title="Tocca per concludere il turno">TURNO 1</span></div></header>
 <section class="stats">
  <div class="stat"><b id="totalGold">0</b><span>TESORO TOTALE · DENARI</span></div>
  <div class="stat"><b id="ownedCount">0/20</b><span>REGIONI CONTROLLATE</span></div>
@@ -238,7 +238,26 @@ header{flex:0 0 auto;padding:7px 4px;border-bottom:1px solid #9b814b55}
  <div class="map-wrap"><canvas id="map" width="760" height="900" aria-label="Mappa geografica strategica dell'Italia, trascina per spostare e usa i controlli per ingrandire"></canvas></div><div class="map-tools"><div class="map-zoom"><button class="secondary" id="mapResetView" type="button">CENTRA MAPPA</button><button class="secondary" id="mapPhysicalToggle" type="button" hidden>TERRENO: ON</button><button class="secondary" id="mapCitiesToggle" type="button" hidden>CAPOLUOGHI: ON</button><button class="secondary" id="mapRoadsToggle" type="button" hidden>STRADE: ON</button><button class="secondary" id="mapPortsToggle" type="button" hidden>PORTI: ON</button><button class="secondary" id="mapProvincesToggle" type="button" hidden>PROVINCE: OFF</button><button class="secondary" id="mapMunicipalityToggle" type="button" hidden>COMUNE: OFF</button></div><div class="map-hint">Trascina per spostare · rotella per zoom</div><div class="map-tools" id="mapAdvancedTools" hidden style="margin-top:8px;gap:6px;flex-wrap:wrap"><input id="municipalitySearch" type="search" placeholder="Cerca un comune italiano" aria-label="Cerca un comune italiano" style="min-width:150px;flex:1;padding:9px;border:1px solid var(--line);border-radius:7px;background:#13232c;color:#fff"><button class="secondary" id="municipalityFind" type="button">CERCA COMUNE</button><select id="municipalityResults" aria-label="Risultati comuni" disabled style="min-width:140px;max-width:100%;padding:9px;border:1px solid var(--line);border-radius:7px;background:#13232c;color:#fff"><option value="">Seleziona un comune</option></select><button class="secondary" id="municipalityShow" type="button" disabled>MOSTRA</button><span id="municipalityStatus" class="map-hint" role="status">Confini comunali caricati solo su richiesta</span></div></div>
  <div class="legend"><span><i class="dot" style="background:#b58a3b"></i>Tuoi territori</span><span><i class="dot" style="background:#8d4d45"></i>Altre fazioni</span><span><i class="dot" style="background:#536d78"></i>Neutrali</span></div>
  <p class="muted">Seleziona una delle 20 regioni per amministrarla, vedere le entrate e reclutare il suo esercito.</p><p class="muted" style="font-size:10px">Confini regionali: ISTAT, 1 gennaio 2026 · CC BY 4.0. Confini provinciali derivati da ISTAT 2026, distribuzione CC BY. Confini comunali: ISTAT 2026, caricati su richiesta · CC BY 4.0. Rilievi e idrografia: livelli illustrativi. Capoluoghi e porti: localizzazione indicativa per il gioco. Autostrade principali: tracciati schematici, non navigabili.</p></section>
- <div class="command-hud">
+ <div id="aiSettingsOverlay" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="aiSettingsTitle">
+ <div class="overlay-card">
+  <div class="topline"><h2 id="aiSettingsTitle">GESTIONE INTELLIGENZA ARTIFICIALE</h2><button class="secondary" id="aiSettingsClose" type="button">CHIUDI</button></div>
+  <p class="muted">Scegli quanto vuoi delegare al consigliere di Roma. Puoi cambiare impostazione in qualsiasi momento.</p>
+  <label for="aiControlMode">Livello di gestione</label>
+  <select id="aiControlMode" class="wide">
+   <option value="manual">Manuale · decidi tutto tu</option>
+   <option value="assisted">Assistita · suggerimenti e priorità</option>
+   <option value="auto">Automatica · l'IA gestisce economia e difesa</option>
+  </select>
+  <div id="aiModeDescription" class="muted" aria-live="polite">La gestione resta interamente nelle tue mani.</div>
+  <div class="ai-settings-list">
+   <label><input id="aiEconomy" type="checkbox" checked> Sviluppa le province e gestisce le risorse</label>
+   <label><input id="aiRecruitment" type="checkbox" checked> Recluta truppe nelle province esposte</label>
+   <label><input id="aiDefense" type="checkbox" checked> Rinforza i confini e le guarnigioni</label>
+  </div>
+  <button id="aiSettingsSave" class="wide" type="button">SALVA CONFIGURAZIONE</button>
+ </div>
+</div>
+<div class="command-hud">
   <section class="panel" id="regionPanel"><div class="sub">TERRITORIO SELEZIONATO</div><h2 class="region-name" id="regionName">Lazio</h2><div id="regionInfo" class="muted">Cuore della campagna.</div><div id="armySelectionStatus" class="army-selection-status" role="status" aria-live="polite">ARMATA ATTIVA · 0 UNITÀ</div><div id="armyOrderHint" class="army-order-hint">Seleziona un esercito per vedere gli spostamenti e gli obiettivi disponibili.</div><div class="map-order-controls" aria-label="Ordini diretti sulla mappa"><button type="button" class="secondary" id="mapMoveMode" aria-pressed="false">SPOSTA · MAPPA</button><button type="button" class="secondary" id="mapAttackMode" aria-pressed="false">ATTACCA · MAPPA</button><button type="button" class="secondary" id="mapCancelOrder" disabled>ANNULLA</button></div>
    <div class="command-group">
     <h3 class="command-heading">PROVINCIA E RISORSE</h3>
@@ -348,7 +367,7 @@ seedRivals(regions);
 regions.forEach(r=>{r.morale=r.owner==="player"?100:75});
 regions[11].general={name:"Marco Valerio",skill:2};
 const initialCampaignRegions=regions.map(r=>({...r,units:{...r.units},garrison:{...r.garrison},general:r.general?{...r.general}:null}));
-let state={turn:1,selected:11,regions,log:[],diplomacy:{},alliances:{},sieges:{},battle:null};
+let state={turn:1,selected:11,regions,log:[],diplomacy:{},alliances:{},sieges:{},battle:null,ai:{mode:"manual",economy:true,recruitment:true,defense:true}};
 function fmt(n){return Math.floor(n).toLocaleString("it-IT")+" ₳"}
 function note(message){state.log.unshift("T"+state.turn+" · "+message);state.log=state.log.slice(0,12);renderLog()}
 function owned(){return state.regions.filter(r=>r.owner==="player")}
@@ -678,7 +697,34 @@ $("startSiege").onclick=()=>{const from=selected(),to=state.regions[Number($("at
 $("attackProvince").onclick=()=>{const from=selected(),toId=Number($("attackDestination").value),to=state.regions[toId];if(state.battle){note("È già in corso una battaglia.");return}if(!to||from.owner!=="player"||to.owner==="player"||!areAdjacent(from.id,to.id)){note("Attacco non valido: scegli una provincia confinante non controllata.");return}if(to.owner==="enemy"&&isPeacefulWithFaction(to.faction)){note("L'accordo diplomatico con "+to.faction+" impedisce l'attacco.");return}resolveBattle(from,to)};
 $("develop").onclick=()=>{const r=selected();if(r.owner!=="player"||r.level>=5)return;if(!spend(r,700))return;r.level++;note("Economia di "+r.name+" sviluppata al livello "+r.level+". Entrate aumentate.");render()};
 $("claim").onclick=()=>{const r=selected();if(r.owner==="player"||r.owner==="enemy")return;const payer=owned().sort((a,b)=>b.gold-a.gold)[0];if(!payer||!spend(payer,1200))return;r.owner="player";r.gold+=350;r.units.infantry+=1;r.garrison={infantry:0,archers:0,cavalry:0};note(r.name+" è entrata sotto il tuo controllo. I costi sono stati prelevati dalla tesoreria regionale più ricca; nuova fanteria assegnata.");render()};
-function advanceTurn(){state.turn++;let earned=0;owned().forEach(r=>{const amount=Math.round(r.income*r.level);r.gold+=amount;r.morale=Math.min(100,(r.morale??75)+2);earned+=amount});note("Turno concluso. Le province hanno versato "+fmt(earned)+" nelle tesorerie regionali.");
+function aiConfiguration(){state.ai=state.ai||{mode:"manual",economy:true,recruitment:true,defense:true};return state.ai}
+function runPlayerAI(){
+ const ai=aiConfiguration();if(ai.mode!=="auto")return;
+ const roman=owned();if(!roman.length)return;
+ const border=roman.filter(r=>links.some(([a,b])=>{const id=a===r.id?b:b===r.id?a:null;return id!==null&&state.regions[id].owner==="enemy"&&!isPeacefulWithFaction(state.regions[id].faction)}));
+ if(ai.economy){
+  roman.slice().sort((a,b)=>a.level-b.level).forEach(r=>{if(r.level<5&&r.gold>=700){r.gold-=700;r.level++;note("Consigliere: sviluppo economico completato in "+r.name+".")}});
+ }
+ if(ai.recruitment){
+  border.slice().sort((a,b)=>unitCount(a.units)-unitCount(b.units)).forEach(r=>{
+   if(unitCount(r.units)<5&&r.gold>=250){r.gold-=250;r.units.infantry++;note("Consigliere: reclutata fanteria a difesa di "+r.name+".")}
+   else if(unitCount(r.units)<7&&r.gold>=320&&r.units.archers<2){r.gold-=320;r.units.archers++;note("Consigliere: reclutati arcieri a difesa di "+r.name+".")}
+  });
+ }
+ if(ai.defense){
+  border.forEach(r=>{if(r.gold>=250&&unitCount(r.garrison||{infantry:0,archers:0,cavalry:0})<2){r.gold-=250;r.garrison=r.garrison||{infantry:0,archers:0,cavalry:0};r.garrison.infantry++;note("Consigliere: rinforzata la guarnigione di "+r.name+".")}});
+ }
+}
+function refreshAISettings(){
+ const ai=aiConfiguration(),mode=$("aiControlMode");
+ mode.value=ai.mode;$("aiEconomy").checked=ai.economy!==false;$("aiRecruitment").checked=ai.recruitment!==false;$("aiDefense").checked=ai.defense!==false;
+ $("aiModeDescription").textContent=ai.mode==="auto"?"A ogni turno l'IA investe, recluta e rinforza i confini secondo le opzioni selezionate.":ai.mode==="assisted"?"La campagna resta manuale: il consigliere evidenzia le priorità nella cronaca.":"La gestione resta interamente nelle tue mani.";
+}
+$("aiSettingsButton").onclick=()=>{$("aiSettingsOverlay").hidden=false;refreshAISettings()};
+$("aiSettingsClose").onclick=()=>{$("aiSettingsOverlay").hidden=true};
+$("aiControlMode").onchange=refreshAISettings;
+$("aiSettingsSave").onclick=()=>{const ai=aiConfiguration();ai.mode=$("aiControlMode").value;ai.economy=$("aiEconomy").checked;ai.recruitment=$("aiRecruitment").checked;ai.defense=$("aiDefense").checked;$("aiSettingsOverlay").hidden=true;note("Configurazione del consigliere aggiornata: "+(ai.mode==="auto"?"gestione automatica":ai.mode==="assisted"?"gestione assistita":"gestione manuale")+".");save(false);render()};
+function advanceTurn(){state.turn++;let earned=0;owned().forEach(r=>{const amount=Math.round(r.income*r.level);r.gold+=amount;r.morale=Math.min(100,(r.morale??75)+2);earned+=amount});note("Turno concluso. Le province hanno versato "+fmt(earned)+" nelle tesorerie regionali.");runPlayerAI();
  Object.entries(state.sieges||{}).forEach(([id,siege])=>{const target=state.regions[Number(id)],camp=state.regions[siege.originId];if(!target||!camp||camp.owner!=="player"||!areAdjacent(camp.id,target.id)){delete state.sieges[id];return}siege.turns++;const g=target.owner==="enemy"?target.units:target.garrison;const losses=Math.max(1,Math.ceil(unitCount(g)*.12));applyCasualties(g,losses);if(target.owner!=="enemy")target.garrison=g;note("Assedio di "+target.name+": turno "+siege.turns+". I difensori perdono "+losses+" unità.");if(siege.turns>=3)note("Le fortificazioni di "+target.name+" sono compromesse: l'attacco romano sarà più efficace.");});runEnemyAI();render();save(false)}
 
 $("turn").onclick=()=>{if(!state.battle)advanceTurn()};$("turn").onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&!state.battle){e.preventDefault();advanceTurn()}};
@@ -754,7 +800,7 @@ function runEnemyAI(){
 ;
 }
 function save(showMessage=true){try{localStorage.setItem("imperium_italia_save",JSON.stringify(state));if(showMessage)note("Campagna salvata su questo dispositivo.");}catch(e){note("Salvataggio non disponibile in questo browser.")}}
-function load(){try{let raw=localStorage.getItem("imperium_italia_save");if(!raw){raw=localStorage.getItem("imperiumItaliaeSave");if(raw)localStorage.setItem("imperium_italia_save",raw)}if(!raw)return false;const parsed=JSON.parse(raw);if(!parsed||!Array.isArray(parsed.regions)||parsed.regions.length!==20)return false;state=parsed;state.diplomacy=state.diplomacy||{};state.alliances=state.alliances||{};state.sieges=state.sieges||{};state.battle=state.battle||null;state.regions.forEach(r=>{r.units={infantry:0,archers:0,cavalry:0,...(r.units||{})};if(!Number.isFinite(r.morale))r.morale=r.owner==="player"?100:75;r.morale=Math.max(0,Math.min(100,r.morale));if(!r.general)r.general=null;if(!r.garrison)r.garrison=r.owner==="player"?{infantry:0,archers:0,cavalry:0}:{infantry:Math.max(1,Math.ceil((r.pop||0)/500)),archers:Math.max(0,Math.ceil((r.pop||0)/700)),cavalry:0};else r.garrison={infantry:0,archers:0,cavalry:0,...r.garrison};if(!Number.isFinite(r.level))r.level=1;r.morale=Math.max(0,Math.min(100,r.morale))});if(!state.regions.some(r=>r.owner==="enemy"))seedRivals(state.regions);state.regions.forEach(r=>{if(!r.faction)r.faction=r.owner==="player"?"Roma":r.owner==="enemy"?"Rivali":"Indipendenti"});if(!Number.isInteger(state.selected)||state.selected<0||state.selected>=20)state.selected=11;return true}catch(e){return false}}
+function load(){try{let raw=localStorage.getItem("imperium_italia_save");if(!raw){raw=localStorage.getItem("imperiumItaliaeSave");if(raw)localStorage.setItem("imperium_italia_save",raw)}if(!raw)return false;const parsed=JSON.parse(raw);if(!parsed||!Array.isArray(parsed.regions)||parsed.regions.length!==20)return false;state=parsed;state.diplomacy=state.diplomacy||{};state.alliances=state.alliances||{};state.sieges=state.sieges||{};state.battle=state.battle||null;state.ai={mode:"manual",economy:true,recruitment:true,defense:true,...(state.ai||{})};state.regions.forEach(r=>{r.units={infantry:0,archers:0,cavalry:0,...(r.units||{})};if(!Number.isFinite(r.morale))r.morale=r.owner==="player"?100:75;r.morale=Math.max(0,Math.min(100,r.morale));if(!r.general)r.general=null;if(!r.garrison)r.garrison=r.owner==="player"?{infantry:0,archers:0,cavalry:0}:{infantry:Math.max(1,Math.ceil((r.pop||0)/500)),archers:Math.max(0,Math.ceil((r.pop||0)/700)),cavalry:0};else r.garrison={infantry:0,archers:0,cavalry:0,...r.garrison};if(!Number.isFinite(r.level))r.level=1;r.morale=Math.max(0,Math.min(100,r.morale))});if(!state.regions.some(r=>r.owner==="enemy"))seedRivals(state.regions);state.regions.forEach(r=>{if(!r.faction)r.faction=r.owner==="player"?"Roma":r.owner==="enemy"?"Rivali":"Indipendenti"});if(!Number.isInteger(state.selected)||state.selected<0||state.selected>=20)state.selected=11;return true}catch(e){return false}}
 $("offerTruce").onclick=()=>{const target=selected();if(target.owner!=="enemy"||isTruceActive(target.faction))return;const payer=owned().sort((a,b)=>b.gold-a.gold)[0];if(!payer||!spend(payer,300))return;state.diplomacy=state.diplomacy||{};state.diplomacy[target.faction]=state.turn+3;note("Tregua stipulata con "+target.faction+" per tre turni. Il confine resta pacificato fino al turno "+state.diplomacy[target.faction]+".");render()};
 $("offerAlliance").onclick=()=>{const target=selected();if(target.owner!=="enemy"||isPeacefulWithFaction(target.faction))return;const payer=owned().sort((a,b)=>b.gold-a.gold)[0];if(!payer||!spend(payer,700))return;state.alliances=state.alliances||{};state.alliances[target.faction]=state.turn+4;note("Alleanza stipulata con "+target.faction+" per cinque turni. Gli eserciti alleati non attaccheranno Roma.");render()};
 const municipalityBaseURL="https://l1n00.github.io/confini-comuni-istat/2026";
