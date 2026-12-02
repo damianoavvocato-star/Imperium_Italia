@@ -289,7 +289,7 @@ test('la selezione sulla mappa usa i confini effettivi delle regioni e non la di
 });
 
 test('la schermata di gioco non espone strumenti per comuni o province', () => {
-  assert.ok(html.includes('id="zoomIn" hidden')||html.includes('id="zoomOut" hidden')||html.includes('map-zoom'));
+  assert.ok(html.includes('.map-tools .map-zoom button:not(#mapResetView),.map-tools>.map-tools{display:none!important}'));
   assert.ok(html.includes('id="centerMap"')||html.includes('CENTRA MAPPA'));
   assert.ok(html.includes('.map-tools .map-hint,.legend,.layout>.panel:first-child>p{display:none!important}'));
 });
