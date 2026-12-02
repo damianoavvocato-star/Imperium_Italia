@@ -30,7 +30,7 @@ test('la campagna include tutte le 20 regioni italiane', () => {
 });
 
 test('sono presenti le azioni principali e il salvataggio locale', () => {
-  for (const id of ['recruitInfantry', 'recruitArchers', 'recruitCavalry', 'develop', 'claim', 'endTurn', 'save', 'reset', 'map', 'moveDestination', 'moveArmy', 'terrainLabel', 'moraleLabel']) {
+  for (const id of ['recruitInfantry', 'recruitArchers', 'recruitCavalry', 'develop', 'claim', 'map', 'moveDestination', 'moveArmy', 'terrainLabel', 'moraleLabel']) {
     assert.ok(html.includes('id="' + id + '"'), 'controllo mancante: ' + id);
   }
   assert.match(script, /localStorage\.setItem/);
@@ -314,7 +314,7 @@ test('la campagna usa mappa ampia e un unico HUD sovrapposto senza schede', () =
   assert.ok(html.includes('#mapAdvancedTools{display:none!important}'));
   assert.ok(html.includes('id="mapAdvancedTools"'));
   assert.doesNotMatch(html, /id="(?:navigationTabs|sectionTabs|gameTabs)"/);
-  for (const id of ['map', 'regionPanel', 'endTurn', 'save', 'reset', 'log']) assert.ok(html.includes('id="' + id + '"'));
+  for (const id of ['map', 'regionPanel', 'log']) assert.ok(html.includes('id="' + id + '"'));
 });
 test('sui telefoni piccoli il pannello strategico mantiene due colonne per lasciare più mappa visibile', () => {
   assert.match(html, /@media\(max-width:420px\)\{[\s\S]*?\.command-hud #regionPanel\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
@@ -439,4 +439,16 @@ test('gli ordini di movimento e attacco possono essere impartiti toccando dirett
   assert.match(script, /ORDINE SPOSTAMENTO ATTIVO/);
   assert.match(script, /ORDINE ATTACCO ATTIVO/);
   assert.match(script, /aria-pressed/);
+});
+
+test('i tre pulsanti di gestione campagna sono rimossi dall’HUD e il turno si conclude dall’indicatore superiore', () => {
+  const hudStart=html.indexOf('<div class="command-hud">');
+  const hudEnd=html.indexOf('<div class="footer"',hudStart);
+  const hud=html.slice(hudStart,hudEnd);
+  for(const id of ['endTurn','save','reset']) assert.ok(!html.includes('id="' + id + '"'), 'pulsante ancora presente: ' + id);
+  assert.doesNotMatch(hud, /CONCLUDI TURNO|SALVA CAMPAGNA|NUOVA CAMPAGNA/);
+  assert.match(html, /id="turn" role="button"/);
+  assert.match(script, /function advanceTurn\(\)/);
+  assert.match(script, /\$\("turn"\)\.onclick=\(\)=>\{if\(!state\.battle\)advanceTurn\(\)\}/);
+  assert.match(script, /save\(false\)/);
 });
