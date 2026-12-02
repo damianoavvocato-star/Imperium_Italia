@@ -699,8 +699,10 @@ $("develop").onclick=()=>{const r=selected();if(r.owner!=="player"||r.level>=5)r
 $("claim").onclick=()=>{const r=selected();if(r.owner==="player"||r.owner==="enemy")return;const payer=owned().sort((a,b)=>b.gold-a.gold)[0];if(!payer||!spend(payer,1200))return;r.owner="player";r.gold+=350;r.units.infantry+=1;r.garrison={infantry:0,archers:0,cavalry:0};note(r.name+" è entrata sotto il tuo controllo. I costi sono stati prelevati dalla tesoreria regionale più ricca; nuova fanteria assegnata.");render()};
 function aiConfiguration(){state.ai=state.ai||{mode:"manual",economy:true,recruitment:true,defense:true};return state.ai}
 function runPlayerAI(){
- const ai=aiConfiguration();if(ai.mode!=="auto")return;
+ const ai=aiConfiguration();
  const roman=owned();if(!roman.length)return;
+ if(ai.mode==="manual")return;
+ if(ai.mode==="assisted"){const border=roman.filter(r=>links.some(([a,b])=>{const id=a===r.id?b:b===r.id?a:null;return id!==null&&state.regions[id].owner==="enemy"&&!isPeacefulWithFaction(state.regions[id].faction)}));const weak=border.filter(r=>unitCount(r.units)<3);const undeveloped=roman.filter(r=>r.level<5&&r.gold>=700);if(weak.length)note("Consigliere: attenzione a "+weak.map(r=>r.name).join(", ")+". Le difese sono deboli.");if(undeveloped.length)note("Consigliere: puoi sviluppare "+undeveloped.map(r=>r.name).join(", ")+".");return;}
  const border=roman.filter(r=>links.some(([a,b])=>{const id=a===r.id?b:b===r.id?a:null;return id!==null&&state.regions[id].owner==="enemy"&&!isPeacefulWithFaction(state.regions[id].faction)}));
  if(ai.economy){
   roman.slice().sort((a,b)=>a.level-b.level).forEach(r=>{if(r.level<5&&r.gold>=700){r.gold-=700;r.level++;note("Consigliere: sviluppo economico completato in "+r.name+".")}});
