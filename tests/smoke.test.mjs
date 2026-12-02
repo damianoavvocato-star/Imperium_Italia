@@ -476,3 +476,11 @@ test('sulla mappa resta solo CENTRA MAPPA e i controlli non coprono il titolo de
   assert.ok(html.includes('id="mapResetView"'));
   for (const id of ['mapPhysicalToggle','mapCitiesToggle','mapRoadsToggle','mapPortsToggle','mapProvincesToggle','mapMunicipalityToggle']) assert.ok(html.includes('id="' + id + '"'));
 });
+
+test('i controlli cartografici non richiesti sono nascosti con attributo hidden e resta CENTRA MAPPA', () => {
+  for (const id of ['mapPhysicalToggle','mapCitiesToggle','mapRoadsToggle','mapPortsToggle','mapProvincesToggle','mapMunicipalityToggle','mapAdvancedTools']) {
+    assert.match(html, new RegExp('id="' + id + '"[^>]*hidden'));
+  }
+  assert.ok(html.includes('id="mapResetView"'));
+  assert.match(html, /\[hidden\]\{display:none!important\}/);
+});
