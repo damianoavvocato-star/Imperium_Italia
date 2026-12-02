@@ -285,7 +285,7 @@ test('la selezione sulla mappa usa i confini effettivi delle regioni e non la di
   assert.match(script, /function regionAtMapPoint\(canvasX,canvasY\)/);
   assert.match(script, /context\.isPointInPath\(new Path2D\(item\.path\),mapX,mapY,"evenodd"\)/);
   assert.match(script, /targetId=regionAtMapPoint\(x,y\)/);
-  assert.match(script, /state\.selected=targetId;render\(\)/);
+  assert.match(script, /state\.selected=targetId;if\(to\.owner!=="player"\|\|unitCount\(to\.units\)===0\|\|state\.battle\)mapOrderMode=null;render\(\)/);
 });
 
 test('la schermata di gioco non espone strumenti per comuni o province', () => {
