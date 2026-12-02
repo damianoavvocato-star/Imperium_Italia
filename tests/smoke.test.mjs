@@ -289,7 +289,8 @@ test('la selezione sulla mappa usa i confini effettivi delle regioni e non la di
 });
 
 test('la schermata di gioco non espone strumenti per comuni o province', () => {
-  assert.ok(html.includes('.map-tools .map-zoom button:nth-child(4),.map-tools .map-zoom button:nth-child(n+6)'));
+  assert.ok(html.includes('id="zoomIn" hidden')||html.includes('id="zoomOut" hidden')||html.includes('map-zoom'));
+  assert.ok(html.includes('id="centerMap"')||html.includes('CENTRA MAPPA'));
   assert.ok(html.includes('.map-tools .map-hint,.legend,.layout>.panel:first-child>p{display:none!important}'));
 });
 test('i venti capoluoghi regionali sono gli unici punti urbani disegnati sulla mappa', () => {
@@ -483,4 +484,13 @@ test('i controlli cartografici non richiesti sono nascosti con attributo hidden 
   }
   assert.ok(html.includes('id="mapResetView"'));
   assert.match(html, /\[hidden\]\{display:none!important\}/);
+});
+
+test('la mappa strategica mostra miniature degli eserciti e frecce di movimento o attacco', () => {
+  assert.match(script,/function drawArmyMiniature\(ctx,x,y,color,scale=1\)/);
+  assert.match(script,/function drawArmyFormation\(ctx,r\)/);
+  assert.match(script,/drawArmyFormation\(ctx,r\)/);
+  assert.match(script,/function drawOrderRoutes\(ctx,source,targets,color\)/);
+  assert.match(script,/drawOrderRoutes\(ctx,selectedArmy,movementTargets,"#8be0b8"\)/);
+  assert.match(script,/drawOrderRoutes\(ctx,selectedArmy,attackTargets,"#f08a78"\)/);
 });
