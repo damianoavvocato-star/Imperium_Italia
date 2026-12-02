@@ -424,3 +424,19 @@ test('la mappa evidenzia destinazioni di movimento e obiettivi di attacco dellâ€
   assert.match(script, /destinazioni verdi/);
   assert.match(script, /obiettivi rossi/);
 });
+
+
+test('gli ordini di movimento e attacco possono essere impartiti toccando direttamente la mappa', () => {
+  for (const id of ['mapMoveMode','mapAttackMode','mapCancelOrder']) assert.ok(html.includes('id="' + id + '"'));
+  assert.match(html, /class="map-order-controls"/);
+  assert.match(script, /let mapOrderMode=null/);
+  assert.match(script, /mapOrderMode==="move"&&availableDestinations\(from\.id\)\.includes\(targetId\)/);
+  assert.match(script, /mapOrderMode==="attack"&&availableAttackTargets\(from\.id\)\.includes\(targetId\)/);
+  assert.match(script, /mapOrderMode=mapOrderMode==="move"\?null:"move"/);
+  assert.match(script, /mapOrderMode=mapOrderMode==="attack"\?null:"attack"/);
+  assert.match(script, /mapOrderMode=null;resolveBattle\(from,to\)/);
+  assert.match(script, /mapOrderMode=null;note\("Ordine eseguito sulla mappa:/);
+  assert.match(script, /ORDINE SPOSTAMENTO ATTIVO/);
+  assert.match(script, /ORDINE ATTACCO ATTIVO/);
+  assert.match(script, /aria-pressed/);
+});
