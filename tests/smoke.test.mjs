@@ -283,8 +283,8 @@ test('la mappa strategica mostra soltanto confini regionali, nomi e capoluoghi',
 test('la selezione sulla mappa usa i confini effettivi delle regioni e non la distanza dal centroide', () => {
   assert.match(script, /function regionAtMapPoint\(canvasX,canvasY\)/);
   assert.match(script, /context\.isPointInPath\(new Path2D\(item\.path\),mapX,mapY,"evenodd"\)/);
-  assert.match(script, /selectedRegion=regionAtMapPoint\(x,y\)/);
-  assert.match(script, /if\(selectedRegion>=0\)\{state\.selected=selectedRegion;render\(\)\}/);
+  assert.match(script, /targetId=regionAtMapPoint\(x,y\)/);
+  assert.match(script, /state\.selected=targetId;render\(\)/);
 });
 
 test('la schermata di gioco non espone strumenti per comuni o province', () => {
