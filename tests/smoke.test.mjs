@@ -508,4 +508,5 @@ test('la configurazione IA offre gestione manuale assistita e automatica', () =>
   assert.match(script,/ai\.economy/);
   assert.match(script,/ai\.recruitment/);
   assert.match(script,/ai\.defense/);
+  assert.match(script,/ai\.mode==="assisted"/);
 });
