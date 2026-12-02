@@ -464,3 +464,7 @@ test('i controlli zoom + e - sono rimossi, CENTRA MAPPA resta e i vecchi comandi
   assert.ok(!html.includes('id="reset"'));
   assert.doesNotMatch(html, /CONCLUDI TURNO|SALVA CAMPAGNA|NUOVA CAMPAGNA/);
 });
+
+test('cambiare selezione verso una provincia senza esercito romano annulla la modalità ordine', () => {
+  assert.match(script, /state\.selected=targetId;if\(to\.owner!=="player"\|\|unitCount\(to\.units\)===0\|\|state\.battle\)mapOrderMode=null;render\(\)/);
+});
