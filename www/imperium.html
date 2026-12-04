@@ -755,11 +755,11 @@ function runPlayerAI(){
  if(ai.military&&border.length){
   const exposed=border.filter(r=>unitCount(r.units)<4).sort((a,b)=>unitCount(a.units)-unitCount(b.units));
   for(const target of exposed){
-   const donors=roman.filter(r=>r.id!==target.id&&!border.includes(r)&&areAdjacent(r.id,target.id)&&unitCount(r.units)>4&&(!target.general||!r.general));
+   const donors=roman.filter(r=>r.id!==target.id&&!border.includes(r)&&areAdjacent(r.id,target.id)&&unitCount(r.units)>(ai.mode==="full"?1:4)&&(!target.general||!r.general));
    donors.sort((a,b)=>unitCount(b.units)-unitCount(a.units));
    const donor=donors[0];if(!donor)continue;
    let moved=0;
-   for(const kind of ["infantry","archers","cavalry"]){while(donor.units[kind]>0&&unitCount(donor.units)>3&&moved<2){donor.units[kind]--;target.units[kind]++;moved++;}}
+   for(const kind of ["infantry","archers","cavalry"]){while(donor.units[kind]>0&&unitCount(donor.units)>(ai.mode==="full"?1:3)&&(ai.mode==="full"||moved<2)){donor.units[kind]--;target.units[kind]++;moved++;}}
    if(moved)note("Consigliere militare: "+moved+" unità trasferite da "+donor.name+" a "+target.name+" per rafforzare il confine.");
   }
  }
