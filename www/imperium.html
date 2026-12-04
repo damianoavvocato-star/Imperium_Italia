@@ -824,7 +824,7 @@ function runPlayerAI(){
 }
 function refreshAISettings(){
  const ai=aiConfiguration(),mode=$("aiControlMode");
- mode.value=ai.mode;$("aiEconomy").checked=ai.economy!==false;$("aiRecruitment").checked=ai.recruitment!==false;$("aiDefense").checked=ai.defense!==false;$("aiMilitary").checked=ai.military!==false;$("aiSieges").checked=ai.sieges!==false;$("aiDiplomacy").checked=ai.diplomacy===true;$("aiGenerals").checked=ai.generals!==false;$("aiObjectives").checked=ai.objectives!==false;
+ mode.value=ai.mode;const total=ai.mode==="full";["aiEconomy","aiRecruitment","aiDefense","aiMilitary","aiSieges","aiDiplomacy","aiGenerals","aiObjectives"].forEach(id=>{$(id).checked=total||ai[id.slice(2).toLowerCase()]!==false;$(id).disabled=total});
  $("aiModeDescription").textContent=ai.mode==="full"?"AUTONOMIA TOTALE: l'IA gestisce tutte le funzioni, sposta le armate, sceglie gli obiettivi, attacca e conduce le battaglie tattiche. Le opzioni singole non limitano questa modalità.":ai.mode==="auto"?"Gestione automatica delle funzioni selezionate; puoi mantenere il controllo diretto delle battaglie.":ai.mode==="assisted"?"La campagna resta manuale: il consigliere evidenzia le priorità nella cronaca.":"La gestione resta interamente nelle tue mani.";
 }
 $("aiSettingsButton").onclick=()=>{$("aiSettingsOverlay").hidden=false;refreshAISettings()};
