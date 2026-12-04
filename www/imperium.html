@@ -247,6 +247,7 @@ header{flex:0 0 auto;padding:7px 4px;border-bottom:1px solid #9b814b55}
    <option value="manual">Manuale · decidi tutto tu</option>
    <option value="assisted">Assistita · suggerimenti e priorità</option>
    <option value="auto">Automatica · l'IA gestisce economia e difesa</option>
+   <option value="full">Totale · l'IA comanda e gioca al tuo posto</option>
   </select>
   <div id="aiModeDescription" class="muted" aria-live="polite">La gestione resta interamente nelle tue mani.</div>
   <div class="ai-settings-list">
@@ -736,6 +737,7 @@ function runPlayerAI(){
  const ai=aiConfiguration();
  const roman=owned();if(!roman.length)return;
  if(ai.mode==="manual")return;
+ if(ai.mode==="full"){ai.economy=true;ai.recruitment=true;ai.defense=true;ai.military=true;ai.sieges=true;ai.diplomacy=true;ai.generals=true;ai.objectives=true;}
  const border=playerBorderRegions(roman);
  if(ai.mode==="assisted"){const weak=border.filter(r=>unitCount(r.units)<3);const undeveloped=roman.filter(r=>r.level<5&&r.gold>=700);const exposed=border.filter(r=>r.units.infantry+r.units.archers+r.units.cavalry<4);if(weak.length)note("Consigliere: attenzione a "+weak.map(r=>r.name).join(", ")+". Le difese sono deboli.");if(undeveloped.length)note("Consigliere: puoi sviluppare "+undeveloped.map(r=>r.name).join(", ")+".");if(exposed.length)note("Consigliere militare: valuta di trasferire rinforzi verso "+exposed.map(r=>r.name).join(", ")+".");if(ai.objectives){const plan=chooseCampaignObjective(roman);if(plan)note("Consigliere strategico: obiettivo consigliato "+state.regions[plan.targetId].name+", partendo da "+state.regions[plan.originId].name+". Valutazione di conquista favorevole; la battaglia resta sotto il tuo comando.");}return;}
  if(ai.economy){
@@ -798,16 +800,37 @@ function runPlayerAI(){
    if(faction){payer.gold-=300;state.diplomacy=state.diplomacy||{};state.diplomacy[faction]=state.turn+3;note("Consigliere diplomatico: richiesta e ottenuta una tregua con "+faction+" per tre turni, per proteggere un confine vulnerabile.");}
   }
  }
+ if(ai.mode==="full"&&!state.battle){
+  const plan=chooseCampaignObjective(owned());
+  if(plan){
+   const army=state.regions[plan.originId],target=state.regions[plan.targetId];
+   if(army&&target&&army.owner==="player"&&unitCount(army.units)>=3){
+    state.sieges=state.sieges||{};delete state.sieges[target.id];
+    $("battleTactic").value=army.units.archers>=army.units.infantry&&army.units.archers>0?"archers":army.units.cavalry>0?"cavalry":"phalanx";
+    $("battleFormation").value=army.units.cavalry>0?"wedge":unitCount(army.units)>=6?"line":"defensive";
+    note("Comando supremo IA: la legione di "+army.name+" avvia l'attacco a "+target.name+". Il consigliere conduce ora lo scontro.");
+    resolveBattle(army,target);
+    let safety=0;
+    while(state.battle&&safety++<4){
+     const b=state.battle;
+     const order=b.attackers.archers>0&&b.round===1?"volley":b.attackers.cavalry>0&&b.attackMorale>35?"charge":b.attackMorale<35?"hold":"advance";
+     issueBattleOrder(order);
+    }
+    if(state.battle){note("Comando IA: lo scontro resta aperto e proseguirà al prossimo turno.");}
+   }
+  }
+ }
+
 }
 function refreshAISettings(){
  const ai=aiConfiguration(),mode=$("aiControlMode");
  mode.value=ai.mode;$("aiEconomy").checked=ai.economy!==false;$("aiRecruitment").checked=ai.recruitment!==false;$("aiDefense").checked=ai.defense!==false;$("aiMilitary").checked=ai.military!==false;$("aiSieges").checked=ai.sieges!==false;$("aiDiplomacy").checked=ai.diplomacy===true;$("aiGenerals").checked=ai.generals!==false;$("aiObjectives").checked=ai.objectives!==false;
- $("aiModeDescription").textContent=ai.mode==="auto"?"A ogni turno l'IA gestisce risorse, eserciti, generali e pianifica obiettivi di conquista; gli attacchi tattici restano sotto il tuo comando.":ai.mode==="assisted"?"La campagna resta manuale: il consigliere evidenzia le priorità nella cronaca.":"La gestione resta interamente nelle tue mani.";
+ $("aiModeDescription").textContent=ai.mode==="full"?"AUTONOMIA TOTALE: l'IA gestisce tutte le funzioni, sposta le armate, sceglie gli obiettivi, attacca e conduce le battaglie tattiche. Le opzioni singole non limitano questa modalità.":ai.mode==="auto"?"Gestione automatica delle funzioni selezionate; puoi mantenere il controllo diretto delle battaglie.":ai.mode==="assisted"?"La campagna resta manuale: il consigliere evidenzia le priorità nella cronaca.":"La gestione resta interamente nelle tue mani.";
 }
 $("aiSettingsButton").onclick=()=>{$("aiSettingsOverlay").hidden=false;refreshAISettings()};
 $("aiSettingsClose").onclick=()=>{$("aiSettingsOverlay").hidden=true};
 $("aiControlMode").onchange=refreshAISettings;
-$("aiSettingsSave").onclick=()=>{const ai=aiConfiguration();ai.mode=$("aiControlMode").value;ai.economy=$("aiEconomy").checked;ai.recruitment=$("aiRecruitment").checked;ai.defense=$("aiDefense").checked;ai.military=$("aiMilitary").checked;ai.sieges=$("aiSieges").checked;ai.diplomacy=$("aiDiplomacy").checked;ai.generals=$("aiGenerals").checked;ai.objectives=$("aiObjectives").checked;$("aiSettingsOverlay").hidden=true;note("Configurazione del consigliere aggiornata: "+(ai.mode==="auto"?"gestione automatica":ai.mode==="assisted"?"gestione assistita":"gestione manuale")+".");save(false);render()};
+$("aiSettingsSave").onclick=()=>{const ai=aiConfiguration();ai.mode=$("aiControlMode").value;ai.economy=ai.mode==="full"?true:$("aiEconomy").checked;ai.recruitment=ai.mode==="full"?true:$("aiRecruitment").checked;ai.defense=ai.mode==="full"?true:$("aiDefense").checked;ai.military=ai.mode==="full"?true:$("aiMilitary").checked;ai.sieges=ai.mode==="full"?true:$("aiSieges").checked;ai.diplomacy=ai.mode==="full"?true:$("aiDiplomacy").checked;ai.generals=ai.mode==="full"?true:$("aiGenerals").checked;ai.objectives=ai.mode==="full"?true:$("aiObjectives").checked;$("aiSettingsOverlay").hidden=true;note("Configurazione del consigliere aggiornata: "+(ai.mode==="full"?"autonomia totale":ai.mode==="auto"?"gestione automatica":ai.mode==="assisted"?"gestione assistita":"gestione manuale")+".");save(false);render()};
 function advanceTurn(){state.turn++;let earned=0;owned().forEach(r=>{const amount=Math.round(r.income*r.level);r.gold+=amount;r.morale=Math.min(100,(r.morale??75)+2);earned+=amount});note("Turno concluso. Le province hanno versato "+fmt(earned)+" nelle tesorerie regionali.");runPlayerAI();
  Object.entries(state.sieges||{}).forEach(([id,siege])=>{const target=state.regions[Number(id)],camp=state.regions[siege.originId];if(!target||!camp||camp.owner!=="player"||!areAdjacent(camp.id,target.id)){delete state.sieges[id];return}siege.turns++;const g=target.owner==="enemy"?target.units:target.garrison;const losses=Math.max(1,Math.ceil(unitCount(g)*.12));applyCasualties(g,losses);if(target.owner!=="enemy")target.garrison=g;note("Assedio di "+target.name+": turno "+siege.turns+". I difensori perdono "+losses+" unità.");if(siege.turns>=3)note("Le fortificazioni di "+target.name+" sono compromesse: l'attacco romano sarà più efficace.");});runEnemyAI();render();save(false)}
 
