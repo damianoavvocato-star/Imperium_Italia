@@ -517,7 +517,7 @@ test('la gestione militare automatica ridistribuisce rinforzi verso i confini mi
   assert.match(script,/if\(ai\.military&&border\.length\)/);
   assert.match(script,/unitCount\(r\.units\)<4/);
   assert.match(script,/areAdjacent\(r\.id,target\.id\)/);
-  assert.match(script,/unitCount\(donor\.units\)>3/);
+  assert.match(script,/unitCount\(donor\.units\)>\(ai\.mode==="full"\?1:3\)/);
   assert.match(script,/Consigliere militare:/);
   assert.match(script,/ai\.military=ai\.mode==="full"\?true:\$\("aiMilitary"\)\.checked/);
   assert.match(script,/if\(state\.ai\.military===undefined\)state\.ai\.military=true/);
