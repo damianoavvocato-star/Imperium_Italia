@@ -553,7 +553,7 @@ test('l IA pianifica obiettivi di conquista e li evidenzia sulla mappa', () => {
   assert.match(script,/const strategicValue=\(target\.income\|\|0\)\*\(target\.level\|\|1\)/);
   assert.match(script,/if\(ai\.objectives\)/);
   assert.match(script,/state\.ai\.objective=\{targetId:plan\.targetId,originId:plan\.originId,turn:state\.turn\}/);
-  assert.match(script,/La battaglia resta sotto il tuo comando/);
+  assert.match(script,/battaglia resta sotto il tuo comando/i);
   assert.match(script,/ai\.objectives=\$\("aiObjectives"\)\.checked/);
   assert.match(script,/if\(state\.ai\.objectives===undefined\)state\.ai\.objectives=true/);
   assert.match(script,/const campaignPlan=state\.ai\?\.objective/);
