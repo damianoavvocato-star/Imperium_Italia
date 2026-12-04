@@ -510,3 +510,15 @@ test('la configurazione IA offre gestione manuale assistita e automatica', () =>
   assert.match(script,/ai\.defense/);
   assert.match(script,/ai\.mode==="assisted"/);
 });
+
+test('la gestione militare automatica ridistribuisce rinforzi verso i confini minacciati', () => {
+  assert.match(html,/id="aiMilitary"/);
+  assert.match(script,/function playerBorderRegions\(roman\)/);
+  assert.match(script,/if\(ai\.military&&border\.length\)/);
+  assert.match(script,/unitCount\(r\.units\)<4/);
+  assert.match(script,/areAdjacent\(r\.id,target\.id\)/);
+  assert.match(script,/unitCount\(donor\.units\)>3/);
+  assert.match(script,/Consigliere militare:/);
+  assert.match(script,/ai\.military=\$\("aiMilitary"\)\.checked/);
+  assert.match(script,/if\(state\.ai\.military===undefined\)state\.ai\.military=true/);
+});
