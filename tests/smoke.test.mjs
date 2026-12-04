@@ -559,3 +559,15 @@ test('l IA pianifica obiettivi di conquista e li evidenzia sulla mappa', () => {
   assert.match(script,/const campaignPlan=state\.ai\?\.objective/);
   assert.match(script,/ctx\.lineTo\(target\.x,target\.y\)/);
 });
+
+test('la modalità autonomia totale delega tutte le funzioni e conduce gli attacchi', () => {
+  assert.match(html,/value="full">Totale/);
+  assert.match(script,/ai\.mode==="full"/);
+  assert.match(script,/ai\.economy=true;ai\.recruitment=true;ai\.defense=true;ai\.military=true;ai\.sieges=true;ai\.diplomacy=true;ai\.generals=true;ai\.objectives=true/);
+  assert.match(script,/if\(ai\.mode==="full"&&!state\.battle\)/);
+  assert.match(script,/resolveBattle\(army,target\)/);
+  assert.match(script,/while\(state\.battle&&safety\+\+<4\)/);
+  assert.match(script,/issueBattleOrder\(order\)/);
+  assert.match(script,/\$\(id\)\.disabled=total/);
+  assert.match(script,/ai\.mode==="full"\?"autonomia totale"/);
+});
