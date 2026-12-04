@@ -522,3 +522,17 @@ test('la gestione militare automatica ridistribuisce rinforzi verso i confini mi
   assert.match(script,/ai\.military=\$\("aiMilitary"\)\.checked/);
   assert.match(script,/if\(state\.ai\.military===undefined\)state\.ai\.military=true/);
 });
+
+test('il consigliere IA può gestire assedi e tregue con opzioni separate', () => {
+  assert.match(html,/id="aiSieges"/);
+  assert.match(html,/id="aiDiplomacy"/);
+  assert.match(script,/if\(ai\.sieges&&!state\.battle\)/);
+  assert.match(script,/unitPower\(camp\.units\)>=unitPower\(t\.units\)\*1\.35/);
+  assert.match(script,/state\.sieges\[target\.id\]=\{originId:camp\.id,turns:0\}/);
+  assert.match(script,/if\(ai\.diplomacy\)/);
+  assert.match(script,/state\.diplomacy\[faction\]=state\.turn\+3/);
+  assert.match(script,/ai\.sieges=\$\("aiSieges"\)\.checked/);
+  assert.match(script,/ai\.diplomacy=\$\("aiDiplomacy"\)\.checked/);
+  assert.match(script,/if\(state\.ai\.sieges===undefined\)state\.ai\.sieges=true/);
+  assert.match(script,/if\(state\.ai\.diplomacy===undefined\)state\.ai\.diplomacy=false/);
+});
