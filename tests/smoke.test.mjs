@@ -536,3 +536,13 @@ test('il consigliere IA può gestire assedi e tregue con opzioni separate', () =
   assert.match(script,/if\(state\.ai\.sieges===undefined\)state\.ai\.sieges=true/);
   assert.match(script,/if\(state\.ai\.diplomacy===undefined\)state\.ai\.diplomacy=false/);
 });
+
+test('il consigliere IA può nominare generali per gli eserciti principali', () => {
+  assert.match(html,/id="aiGenerals"/);
+  assert.match(script,/if\(ai\.generals\)/);
+  assert.match(script,/!r\.general&&unitCount\(r\.units\)>=4&&r\.gold>=900/);
+  assert.match(script,/province\.general=\{name:generalNames\[used%generalNames\.length\],skill:1\+\(used%3\)\}/);
+  assert.match(script,/province\.gold-=900/);
+  assert.match(script,/ai\.generals=\$\("aiGenerals"\)\.checked/);
+  assert.match(script,/if\(state\.ai\.generals===undefined\)state\.ai\.generals=true/);
+});
