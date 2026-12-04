@@ -519,7 +519,7 @@ test('la gestione militare automatica ridistribuisce rinforzi verso i confini mi
   assert.match(script,/areAdjacent\(r\.id,target\.id\)/);
   assert.match(script,/unitCount\(donor\.units\)>3/);
   assert.match(script,/Consigliere militare:/);
-  assert.match(script,/ai\.military=\$\("aiMilitary"\)\.checked/);
+  assert.match(script,/ai\.military=ai\.mode==="full"\?true:\$\("aiMilitary"\)\.checked/);
   assert.match(script,/if\(state\.ai\.military===undefined\)state\.ai\.military=true/);
 });
 
@@ -531,8 +531,8 @@ test('il consigliere IA può gestire assedi e tregue con opzioni separate', () =
   assert.match(script,/state\.sieges\[target\.id\]=\{originId:camp\.id,turns:0\}/);
   assert.match(script,/if\(ai\.diplomacy\)/);
   assert.match(script,/state\.diplomacy\[faction\]=state\.turn\+3/);
-  assert.match(script,/ai\.sieges=\$\("aiSieges"\)\.checked/);
-  assert.match(script,/ai\.diplomacy=\$\("aiDiplomacy"\)\.checked/);
+  assert.match(script,/ai\.sieges=ai\.mode==="full"\?true:\$\("aiSieges"\)\.checked/);
+  assert.match(script,/ai\.diplomacy=ai\.mode==="full"\?true:\$\("aiDiplomacy"\)\.checked/);
   assert.match(script,/if\(state\.ai\.sieges===undefined\)state\.ai\.sieges=true/);
   assert.match(script,/if\(state\.ai\.diplomacy===undefined\)state\.ai\.diplomacy=false/);
 });
@@ -543,7 +543,7 @@ test('il consigliere IA può nominare generali per gli eserciti principali', () 
   assert.match(script,/!r\.general&&unitCount\(r\.units\)>=4&&r\.gold>=900/);
   assert.match(script,/province\.general=\{name:generalNames\[used%generalNames\.length\],skill:1\+\(used%3\)\}/);
   assert.match(script,/province\.gold-=900/);
-  assert.match(script,/ai\.generals=\$\("aiGenerals"\)\.checked/);
+  assert.match(script,/ai\.generals=ai\.mode==="full"\?true:\$\("aiGenerals"\)\.checked/);
   assert.match(script,/if\(state\.ai\.generals===undefined\)state\.ai\.generals=true/);
 });
 
@@ -554,7 +554,7 @@ test('l IA pianifica obiettivi di conquista e li evidenzia sulla mappa', () => {
   assert.match(script,/if\(ai\.objectives\)/);
   assert.match(script,/state\.ai\.objective=\{targetId:plan\.targetId,originId:plan\.originId,turn:state\.turn\}/);
   assert.match(script,/battaglia resta sotto il tuo comando/i);
-  assert.match(script,/ai\.objectives=\$\("aiObjectives"\)\.checked/);
+  assert.match(script,/ai\.objectives=ai\.mode==="full"\?true:\$\("aiObjectives"\)\.checked/);
   assert.match(script,/if\(state\.ai\.objectives===undefined\)state\.ai\.objectives=true/);
   assert.match(script,/const campaignPlan=state\.ai\?\.objective/);
   assert.match(script,/ctx\.lineTo\(target\.x,target\.y\)/);
