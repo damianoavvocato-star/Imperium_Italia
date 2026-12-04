@@ -546,3 +546,16 @@ test('il consigliere IA può nominare generali per gli eserciti principali', () 
   assert.match(script,/ai\.generals=\$\("aiGenerals"\)\.checked/);
   assert.match(script,/if\(state\.ai\.generals===undefined\)state\.ai\.generals=true/);
 });
+
+test('l IA pianifica obiettivi di conquista e li evidenzia sulla mappa', () => {
+  assert.match(html,/id="aiObjectives"/);
+  assert.match(script,/function chooseCampaignObjective\(roman\)/);
+  assert.match(script,/const strategicValue=\(target\.income\|\|0\)\*\(target\.level\|\|1\)/);
+  assert.match(script,/if\(ai\.objectives\)/);
+  assert.match(script,/state\.ai\.objective=\{targetId:plan\.targetId,originId:plan\.originId,turn:state\.turn\}/);
+  assert.match(script,/La battaglia resta sotto il tuo comando/);
+  assert.match(script,/ai\.objectives=\$\("aiObjectives"\)\.checked/);
+  assert.match(script,/if\(state\.ai\.objectives===undefined\)state\.ai\.objectives=true/);
+  assert.match(script,/const campaignPlan=state\.ai\?\.objective/);
+  assert.match(script,/ctx\.lineTo\(target\.x,target\.y\)/);
+});
