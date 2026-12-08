@@ -748,7 +748,7 @@ function ownedCampaignPath(startId,targetId){
   }
   return null;
  }
- function chooseCampaignPlans(roman,maxPlans=3){
+ function chooseCampaignPlans(roman,maxPlans=roman.length){
   const candidates=[];
   roman.filter(army=>unitCount(army.units)>=3).forEach(army=>{
    state.regions.filter(target=>target.owner!=="player"&&!(target.owner==="enemy"&&isPeacefulWithFaction(target.faction))&&!(state.sieges&&state.sieges[target.id])).forEach(target=>{
@@ -817,7 +817,7 @@ function runPlayerAI(){
   }
  }
  if(ai.objectives){
-  const plan=ai.mode==="full"?(chooseCampaignPlans(roman,3)[0]||null):chooseCampaignObjective(roman);
+  const plan=ai.mode==="full"?(chooseCampaignPlans(roman)[0]||null):chooseCampaignObjective(roman);
   const previous=state.ai.objective;
   if(plan){
    const changed=!previous||previous.targetId!==plan.targetId||previous.originId!==plan.originId;
@@ -845,7 +845,7 @@ function runPlayerAI(){
   }
  }
  if(ai.mode==="full"&&!state.battle){
-   const plans=chooseCampaignPlans(owned(),3);
+   const plans=chooseCampaignPlans(owned());
    for(const plan of plans){
     if(state.battle)break;
     const army=state.regions[plan.originId],target=state.regions[plan.targetId];
