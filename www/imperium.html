@@ -733,6 +733,50 @@ function chooseCampaignObjective(roman){
  candidates.sort((a,b)=>b.score-a.score);
  return candidates[0]||null;
 }
+function ownedCampaignPath(startId,targetId){
+  if(startId===targetId)return [startId];
+  const queue=[[startId]],seen=new Set([startId]);
+  while(queue.length){
+   const path=queue.shift(),current=path[path.length-1];
+   const neighbors=links.filter(([a,b])=>a===current||b===current).map(([a,b])=>a===current?b:a);
+   for(const id of neighbors){
+    if(seen.has(id))continue;
+    const region=state.regions[id];if(!region)continue;
+    const nextPath=[...path,id];if(id===targetId)return nextPath;
+    if(region.owner==="player"){seen.add(id);queue.push(nextPath);}
+   }
+  }
+  return null;
+ }
+ function chooseCampaignPlans(roman,maxPlans=3){
+  const candidates=[];
+  roman.filter(army=>unitCount(army.units)>=3).forEach(army=>{
+   state.regions.filter(target=>target.owner!=="player"&&!(target.owner==="enemy"&&isPeacefulWithFaction(target.faction))&&!(state.sieges&&state.sieges[target.id])).forEach(target=>{
+    const path=ownedCampaignPath(army.id,target.id);if(!path||path.length<2)return;
+    const defenders=target.owner==="enemy"?target.units:(target.garrison||{infantry:1,archers:0,cavalry:0});
+    const attack=unitPower(army.units)*(army.general?1+army.general.skill*.12:1)*Math.max(.7,moraleOf(army)/100);
+    const defense=unitPower(defenders)*(target.owner==="enemy"?1.12:1),ratio=attack/Math.max(10,defense);if(ratio<.72)return;
+    const strategicValue=(target.income||0)*(target.level||1)+(target.pop||0)*.18;
+    const score=(strategicValue+80)*Math.min(1.8,ratio)/(1+defense/Math.max(1,attack)*.55)/(1+(path.length-2)*.38);
+    candidates.push({originId:army.id,targetId:target.id,path,score,ratio});
+   });
+  });
+  candidates.sort((a,b)=>b.score-a.score);
+  const plans=[],usedArmies=new Set(),usedTargets=new Set();
+  for(const plan of candidates){if(usedArmies.has(plan.originId)||usedTargets.has(plan.targetId))continue;plans.push(plan);usedArmies.add(plan.originId);usedTargets.add(plan.targetId);if(plans.length>=maxPlans)break;}
+  return plans;
+ }
+ function marchArmyAlongPath(army,path){
+  if(!army||!path||path.length<3||unitCount(army.units)<2)return false;
+  const next=state.regions[path[1]];if(!next||next.owner!=="player")return false;
+  let moved=0;
+  for(const kind of ["cavalry","archers","infantry"]){while(army.units[kind]>0&&unitCount(army.units)>1){army.units[kind]--;next.units[kind]++;moved++;}}
+  if(army.general&&!next.general){next.general=army.general;army.general=null;}
+  if(!moved)return false;
+  next.morale=Math.min(100,Math.max(moraleOf(next),moraleOf(army)));army.morale=Math.max(55,moraleOf(army)-8);state.selected=next.id;
+  note("Campagna coordinata: "+moved+" unità marciano da "+army.name+" verso "+next.name+" lungo la rotta per "+state.regions[path[path.length-1]].name+".");
+  return true;
+ }
 function runPlayerAI(){
  const ai=aiConfiguration();
  const roman=owned();if(!roman.length)return;
@@ -773,12 +817,12 @@ function runPlayerAI(){
   }
  }
  if(ai.objectives){
-  const plan=chooseCampaignObjective(roman);
+  const plan=ai.mode==="full"?(chooseCampaignPlans(roman,3)[0]||null):chooseCampaignObjective(roman);
   const previous=state.ai.objective;
   if(plan){
    const changed=!previous||previous.targetId!==plan.targetId||previous.originId!==plan.originId;
    state.ai.objective={targetId:plan.targetId,originId:plan.originId,turn:state.turn};
-   if(changed)note("Piano di campagna: "+state.regions[plan.originId].name+" punta a conquistare "+state.regions[plan.targetId].name+". La legione è in posizione; l'attacco e la battaglia tattica attendono il tuo ordine.");
+   if(changed)note(ai.mode==="full"?"Piano di campagna autonoma: "+state.regions[plan.originId].name+" avanza verso "+state.regions[plan.targetId].name+"; l'IA coordina marcia, assedio e attacco.":"Piano di campagna: "+state.regions[plan.originId].name+" punta a conquistare "+state.regions[plan.targetId].name+". La legione è in posizione; l'attacco e la battaglia tattica attendono il tuo ordine.");
   }else if(previous){state.ai.objective=null;note("Piano di campagna aggiornato: nessun obiettivo di conquista con condizioni favorevoli.");}
  }
  if(ai.sieges&&!state.battle){
@@ -801,26 +845,24 @@ function runPlayerAI(){
   }
  }
  if(ai.mode==="full"&&!state.battle){
-  const plan=chooseCampaignObjective(owned());
-  if(plan){
-   const army=state.regions[plan.originId],target=state.regions[plan.targetId];
-   if(army&&target&&army.owner==="player"&&unitCount(army.units)>=3){
+   const plans=chooseCampaignPlans(owned(),3);
+   for(const plan of plans){
+    if(state.battle)break;
+    const army=state.regions[plan.originId],target=state.regions[plan.targetId];
+    if(!army||!target||army.owner!=="player"||target.owner==="player"||unitCount(army.units)<2)continue;
+    const path=ownedCampaignPath(army.id,target.id);if(!path)continue;
+    if(path.length>2){marchArmyAlongPath(army,path);continue;}
+    if(path.length!==2||!areAdjacent(army.id,target.id)||unitCount(army.units)<3)continue;
     state.sieges=state.sieges||{};delete state.sieges[target.id];
     $("battleTactic").value=army.units.archers>=army.units.infantry&&army.units.archers>0?"archers":army.units.cavalry>0?"cavalry":"phalanx";
     $("battleFormation").value=army.units.cavalry>0?"wedge":unitCount(army.units)>=6?"line":"defensive";
-    note("Comando supremo IA: la legione di "+army.name+" avvia l'attacco a "+target.name+". Il consigliere conduce ora lo scontro.");
+    note("Comando supremo IA: la legione di "+army.name+" completa la marcia e attacca "+target.name+". L'IA conduce lo scontro.");
     resolveBattle(army,target);
     let safety=0;
-    while(state.battle&&safety++<4){
-     const b=state.battle;
-     const order=b.attackers.archers>0&&b.round===1?"volley":b.attackers.cavalry>0&&b.attackMorale>35?"charge":b.attackMorale<35?"hold":"advance";
-     issueBattleOrder(order);
-    }
-    if(state.battle){note("Comando IA: lo scontro resta aperto e proseguirà al prossimo turno.");}
+    while(state.battle&&safety++<4){const b=state.battle;const order=b.attackers.archers>0&&b.round===1?"volley":b.attackers.cavalry>0&&b.attackMorale>35?"charge":b.attackMorale<35?"hold":"advance";issueBattleOrder(order);}
+    if(state.battle)note("Comando IA: lo scontro resta aperto e proseguirà al prossimo turno.");
    }
   }
- }
-
 }
 function refreshAISettings(){
  const ai=aiConfiguration(),mode=$("aiControlMode");
