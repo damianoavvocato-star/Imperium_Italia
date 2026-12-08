@@ -578,7 +578,7 @@ test('l’autonomia totale pianifica campagne coordinate con più armate e marci
   assert.match(script, /usedArmies\.has\(plan\.originId\)/);
   assert.match(script, /usedTargets\.has\(plan\.targetId\)/);
   assert.match(script, /function marchArmyAlongPath\(army,path\)/);
-  assert.match(script, /if\(path\.length>2\)\{marchArmyAlongPath\(army,path\);continue\}/);
+  assert.match(script, /if\(path\.length>2\)\{marchArmyAlongPath\(army,path\);continue;\}/);
   assert.match(script, /chooseCampaignPlans\(owned\(\)\)/);
   assert.match(script, /Campagna coordinata:/);
   assert.match(script, /Piano di campagna autonoma:/);
