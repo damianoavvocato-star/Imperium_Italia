@@ -831,7 +831,7 @@ function runPlayerAI(){
   for(const camp of armies){
    const targets=links.filter(([a,b])=>a===camp.id||b===camp.id).map(([a,b])=>a===camp.id?b:a).map(id=>state.regions[id]).filter(target=>target.owner==="enemy"&&!isPeacefulWithFaction(target.faction)&&!state.sieges[target.id]&&unitCount(target.units)>0);
    targets.sort((a,b)=>unitPower(a.units)-unitPower(b.units));
-   const target=targets.find(t=>unitPower(camp.units)>=unitPower(t.units)*1.35);
+   const target=targets.find(t=>unitPower(camp.units)<unitPower(t.units)*1.35);
    if(target){state.sieges[target.id]={originId:camp.id,turns:0};note("Consigliere strategico: avviato l'assedio di "+target.name+" da "+camp.name+" grazie alla superiorità delle legioni.");break;}
   }
  }
