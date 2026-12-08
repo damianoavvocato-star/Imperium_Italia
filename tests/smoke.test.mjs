@@ -574,12 +574,12 @@ test('la modalità autonomia totale delega tutte le funzioni e conduce gli attac
 
 test('l’autonomia totale pianifica campagne coordinate con più armate e marcia su rotte alleate', () => {
   assert.match(script, /function ownedCampaignPath\(startId,targetId\)/);
-  assert.match(script, /function chooseCampaignPlans\(roman,maxPlans=3\)/);
+  assert.match(script, /function chooseCampaignPlans\(roman,maxPlans=roman\.length\)/);
   assert.match(script, /usedArmies\.has\(plan\.originId\)/);
   assert.match(script, /usedTargets\.has\(plan\.targetId\)/);
   assert.match(script, /function marchArmyAlongPath\(army,path\)/);
   assert.match(script, /if\(path\.length>2\)\{marchArmyAlongPath\(army,path\);continue\}/);
-  assert.match(script, /chooseCampaignPlans\(owned\(\),3\)/);
+  assert.match(script, /chooseCampaignPlans\(owned\(\)\)/);
   assert.match(script, /Campagna coordinata:/);
   assert.match(script, /Piano di campagna autonoma:/);
 });
