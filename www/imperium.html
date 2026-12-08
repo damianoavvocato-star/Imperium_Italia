@@ -751,7 +751,7 @@ function ownedCampaignPath(startId,targetId){
  function chooseCampaignPlans(roman,maxPlans=roman.length){
   const candidates=[];
   roman.filter(army=>unitCount(army.units)>=3).forEach(army=>{
-   state.regions.filter(target=>target.owner!=="player"&&!(target.owner==="enemy"&&isPeacefulWithFaction(target.faction))&&!(state.sieges&&state.sieges[target.id])).forEach(target=>{
+   state.regions.filter(target=>target.owner!=="player"&&!(target.owner==="enemy"&&isPeacefulWithFaction(target.faction))&&!(state.sieges&&state.sieges[target.id]&&!(state.sieges[target.id].originId===army.id&&state.sieges[target.id].turns>=3))).forEach(target=>{
     const path=ownedCampaignPath(army.id,target.id);if(!path||path.length<2)return;
     const defenders=target.owner==="enemy"?target.units:(target.garrison||{infantry:1,archers:0,cavalry:0});
     const attack=unitPower(army.units)*(army.general?1+army.general.skill*.12:1)*Math.max(.7,moraleOf(army)/100);
