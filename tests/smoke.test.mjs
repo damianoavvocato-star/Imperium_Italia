@@ -527,7 +527,7 @@ test('il consigliere IA può gestire assedi e tregue con opzioni separate', () =
   assert.match(html,/id="aiSieges"/);
   assert.match(html,/id="aiDiplomacy"/);
   assert.match(script,/if\(ai\.sieges&&!state\.battle\)/);
-  assert.match(script,/unitPower\(camp\.units\)>=unitPower\(t\.units\)\*1\.35/);
+  assert.match(script,/unitPower\(camp\.units\)<unitPower\(t\.units\)\*1\.35/);
   assert.match(script,/state\.sieges\[target\.id\]=\{originId:camp\.id,turns:0\}/);
   assert.match(script,/if\(ai\.diplomacy\)/);
   assert.match(script,/state\.diplomacy\[faction\]=state\.turn\+3/);
