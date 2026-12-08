@@ -582,4 +582,5 @@ test('l’autonomia totale pianifica campagne coordinate con più armate e marci
   assert.match(script, /chooseCampaignPlans\(owned\(\)\)/);
   assert.match(script, /Campagna coordinata:/);
   assert.match(script, /Piano di campagna autonoma:/);
+  assert.match(script, /state\.sieges\[target\.id\]\.originId===army\.id&&state\.sieges\[target\.id\]\.turns>=3/);
 });
