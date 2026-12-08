@@ -289,7 +289,7 @@ test('la selezione sulla mappa usa i confini effettivi delle regioni e non la di
 });
 
 test('la schermata di gioco non espone strumenti per comuni o province', () => {
-  assert.ok(html.includes('.map-tools .map-zoom button:not(#mapResetView),.map-tools>.map-tools{display:none!important}'));
+  assert.ok(html.includes('.map-tools .map-zoom button:not(#mapResetView):not(#openCommandPanel),.map-tools>.map-tools{display:none!important}'));
   assert.ok(html.includes('id="centerMap"')||html.includes('CENTRA MAPPA'));
   assert.ok(html.includes('.map-tools .map-hint,.legend,.layout>.panel:first-child>p{display:none!important}'));
 });
@@ -306,7 +306,7 @@ test('la campagna usa mappa ampia e un unico HUD sovrapposto senza schede', () =
   assert.ok(html.includes('.command-hud>.panel{min-width:0'));
   assert.ok(html.includes('.map-wrap{position:absolute;inset:0'));
   assert.ok(html.includes('grid-template-columns:minmax(0,2.1fr)'));
-  const hudStart=html.indexOf('<div class="command-hud">');
+  const hudStart=html.indexOf('<div class="command-hud" id="commandHud"');
   const hudEnd=html.indexOf('<div class="footer"',hudStart);
   assert.ok(hudStart>=0 && hudEnd>hudStart,'HUD unico non trovato');
   const hudMarkup=html.slice(hudStart,hudEnd);
@@ -470,12 +470,15 @@ test('cambiare selezione verso una provincia senza esercito romano annulla la mo
   assert.match(script, /state\.selected=targetId;if\(to\.owner!=="player"\|\|unitCount\(to\.units\)===0\|\|state\.battle\)mapOrderMode=null;render\(\)/);
 });
 
-test('sulla mappa resta solo CENTRA MAPPA e i controlli non coprono il titolo del teatro operativo', () => {
-  assert.match(html, /\.map-tools \.map-zoom button:not\(#mapResetView\),\.map-tools>\.map-tools\{display:none!important\}/);
-  assert.match(html, /\.map-tools\{position:absolute;z-index:4;top:52px;right:10px/);
-  assert.match(html, /\.map-tools\{top:48px;right:5px\}/);
+test('la mappa mostra solo gestione territorio e centra mappa, con zoom touch a due dita', () => {
+  assert.match(html, /\.map-tools \.map-zoom button:not\(#mapResetView\):not\(#openCommandPanel\),\.map-tools>\.map-tools\{display:none!important\}/);
+  assert.match(html, /#openCommandPanel\{min-height:34px/);
   assert.ok(html.includes('id="mapResetView"'));
-  for (const id of ['mapPhysicalToggle','mapCitiesToggle','mapRoadsToggle','mapPortsToggle','mapProvincesToggle','mapMunicipalityToggle']) assert.ok(html.includes('id="' + id + '"'));
+  assert.ok(html.includes('id="openCommandPanel"'));
+  assert.match(script, /mapCanvas\.addEventListener\("pointerdown"/);
+  assert.match(script, /mapGesture=\{type:"pinch"/);
+  assert.match(script, /distanceBetweenPointers\(pair\[0\],pair\[1\]\)/);
+  assert.match(script, /zoomMapAt\(next,center\.x,center\.y,mapGesture\)/);
 });
 
 test('i controlli cartografici non richiesti sono nascosti con attributo hidden e resta CENTRA MAPPA', () => {
